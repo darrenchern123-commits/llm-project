@@ -1,0 +1,13 @@
+fit                  split          macro-F1  differences from saved predictions
+tfidf100_seed11      confirmation   0.691898   0
+tfidf100_seed11      screening      0.637196   0
+tfidf100_seed23      confirmation   0.632507   0
+tfidf100_seed23      screening      0.537032   0
+tfidf100_seed37      confirmation   0.581694   0
+tfidf100_seed37      screening      0.606692   0
+tfidf100_seed53      confirmation   0.646803   0
+tfidf100_seed53      screening      0.620820   0
+tfidf100_seed71      confirmation   0.650818   0
+tfidf100_seed71      screening      0.648144   0
+tfidf_full           confirmation   0.909665   0
+tfidf_full           screening      0.851894   0

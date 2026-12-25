@@ -1,0 +1,16 @@
+\begin{tikzpicture}[x=1pt,y=1pt,font=\sffamily\footnotesize,
+ block/.style={align=center,inner sep=2pt,rounded corners=2pt,text=ink},
+ flow/.style={-{Stealth[length=4pt]},line width=.7pt,slate}]
+\node[block,fill=mist,minimum width=88pt,minimum height=56pt] (x) at (45,0)
+ {\textbf{Financial news}\\[2pt]200 English\\sentences};
+\node[block,fill=mist,minimum width=150pt,minimum height=36pt] (a) at (193,23)
+ {\textbf{TF--IDF + logistic regression}\\[2pt]100 labels (5 draws) or 1,859 labels};
+\node[block,fill=wash,minimum width=150pt,minimum height=36pt,text=green] (b) at (193,-23)
+ {\textbf{Zero-shot classification}\\[2pt]Qwen3, Qwen2.5 or Fin-R1};
+\node[block,fill=ink,text=white,minimum width=92pt,minimum height=56pt] (y) at (343,0)
+ {\textbf{Paired evaluation}\\[2pt]Macro-F1, accuracy\\and 95\% intervals};
+\draw[flow](x.east)--++(13,0)|-(a.west);
+\draw[flow](x.east)--++(13,0)|-(b.west);
+\draw[flow](a.east)--++(13,0)|-(y.west);
+\draw[flow](b.east)--++(13,0)|-(y.west);
+\end{tikzpicture}

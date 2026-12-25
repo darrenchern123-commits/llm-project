@@ -1,0 +1,291 @@
+\documentclass[10pt,letterpaper]{article}
+\usepackage[letterpaper,textwidth=5.5in,textheight=9in,top=1in,centering,footskip=28pt]{geometry}
+\usepackage{amsmath,amssymb,mathptmx,booktabs,array,tabularx,enumitem,titlesec}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage{caption}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={When Do LLMs Add Value in Finance?},pdfauthor={Jinfu Su and Zhengwei Chen},pdfsubject={CSC6052 Large Language Models, Final Project}}
+\definecolor{ink}{HTML}{17384B}
+\definecolor{green}{HTML}{006E68}
+\definecolor{slate}{HTML}{4B606D}
+\definecolor{wash}{HTML}{ECF5F3}
+\definecolor{mist}{HTML}{EFF2F5}
+\definecolor{rust}{HTML}{9D461D}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{1.2em}
+\setlist[itemize]{leftmargin=1.55em,topsep=2pt,itemsep=3pt,parsep=0pt}
+\titleformat{\section}{\normalfont\large\bfseries}{\thesection}{1em}{}
+\titlespacing*{\section}{0pt}{9pt}{4pt}
+\renewcommand{\arraystretch}{1.13}
+\captionsetup{font=small,labelfont=bf,skip=4pt,hypcap=false,labelsep=period}
+\newcommand{\tabtop}[1]{\captionof{table}{#1}}
+\newenvironment{panel}{\par\noindent\begin{minipage}{\linewidth}\centering\small}{\end{minipage}\par}
+\raggedbottom
+\setlength{\abovedisplayskip}{7pt}
+\setlength{\belowdisplayskip}{7pt}
+\setlength{\abovedisplayshortskip}{4pt}
+\setlength{\belowdisplayshortskip}{5pt}
+\input{resources}
+\begin{document}
+\lefthyphenmin=3\righthyphenmin=3
+\thispagestyle{empty}
+\hrule height 4pt
+\vspace{10pt}
+\begin{center}
+{\fontsize{17}{19}\selectfont\bfseries When Do LLMs Add Value in Finance?\par}
+{\large\itshape Screening Financial News with Limited Training Data\par}
+\end{center}
+\vspace{5pt}\hrule height 1pt
+\vspace{8pt}
+\begin{center}
+\begin{tabular*}{.95\textwidth}{@{\extracolsep{\fill}}cc@{}}
+\textbf{Jinfu Su} & \textbf{Zhengwei Chen}\\
+\multicolumn{2}{c}{The Chinese University of Hong Kong, Shenzhen}
+\end{tabular*}
+\end{center}
+\begin{center}\small\color{green}\ResourceLine\end{center}
+\begin{center}\large\bfseries Abstract\end{center}
+\begin{quote}
+When does a financial news team benefit from using a large language model (LLM) to screen for bad news? With few labeled examples, a prompted general-purpose LLM classified sentiment more accurately than logistic regression and missed fewer warnings. With more labels, logistic regression closed most of the gap. These findings apply to news with unanimous sentiment labels. Traditional methods scored higher on relation extraction. A finance-specific LLM showed no clear advantage over its base model on either task. Matching news to annual reports with embeddings did not reliably improve next-day stock rankings.
+\end{quote}
+\vspace{6pt}
+\section{Introduction}
+A fall in operating costs can be good news. A fall in sales can signal trouble. The Federal Reserve Board uses sentiment classification to track emerging themes in bank earnings calls~\cite{fed}. A team setting up a similar service for financial news must decide how to flag adverse developments before analysts have labeled many examples.
+
+The team can train a classifier on the examples it has or give a language model written instructions. \emph{How much does a prompted model gain over a classifier trained on 100 labeled sentences, and how much of that gain remains with 1,859?} We compare both approaches on the same 200 English news sentences. We hold the prompt fixed and vary how many labels logistic regression receives.
+
+Suppose an analyst reviews every sentence flagged as negative. A missed warning keeps a potentially important story off the analyst's desk. A false alarm takes time to check. We count both errors to show what a difference in classification scores means in practice.
+
+\begin{itemize}
+\item Qwen3 identified all 25 negative sentences. The best classifier trained on 100 examples identified 11. Qwen3 raised two more false alarms.
+\item With 1,859 examples, logistic regression identified 23 negative sentences. The remaining difference in overall performance was uncertain.
+\end{itemize}
+
+Our comparison concerns English news with clear sentiment. Transfer to earnings calls requires separate validation. We also examine whether financial training helps, how the models handle relations in filings and whether text matching helps rank stocks.
+\vfill
+\noindent{\small CSC6052 Large Language Models \hfill Final Project, CUHK--Shenzhen}
+\newpage
+\section{Related Work}
+Financial sentiment depends on what changes and how that change affects a firm~\cite{malo}. Huang, Wang and Yang~\cite{huang} show that FinBERT retains much of its accuracy with fewer labels. They also show that some classifiers label bad news as neutral.
+
+Pretrained models differ in their financial training. We use Qwen3~\cite{q3} as a general model and compare Fin-R1 with its parent, Qwen2.5-7B-Instruct~\cite{q25,fin}, to hold the base architecture fixed.
+
+Accuracy alone leaves a practical question open. How often would an analyst miss a warning under each approach? We measure those misses alongside false alarms as the training set grows.
+\section{Task and Method}
+We label each sentence as positive, neutral or negative for the firm it describes. Neutral means there is no clear benefit or harm. Figure~\ref{fig:pipe} compares two ways to make this judgment. One uses labeled examples and the other uses a written definition of each class.
+
+\begin{panel}
+\input{pipeline}
+\captionof{figure}{The two classifiers share a test set. Only logistic regression uses local training labels.}\label{fig:pipe}
+\end{panel}
+
+Term frequency--inverse document frequency (TF--IDF) weights single words, word pairs and sequences of three to five characters within words. We use logarithmic term counts to limit the influence of repetition. Logistic regression fits weights $W$ and intercepts $c$ to features $z_i$ and labels $y_i$ by minimizing
+\begin{equation}
+  L(W,c)=-\sum_{i=1}^{b}a_{y_i}\log\left[\operatorname{softmax}(Wz_i+c)\right]_{y_i}
+      +\frac{\lVert W\rVert_F^2}{2C}.
+\end{equation}
+ 
+Here $b$ counts training labels, $a_y$ weights class $y$ and $C$ controls regularization. We tune the class weights and $C$ separately at each training size.
+
+The LLM selects a numbered label without examples or local fine-tuning. To limit position effects, we shuffle the choices for each sentence and show every LLM the same order.
+\section{Experimental Setup}
+We use Financial PhraseBank sentences with unanimous labels. After removing five duplicates, we group sentences that differ only in numbers. Keeping each group in one split prevents the same template from appearing in both training and evaluation.
+\begin{panel}
+\tabtop{Financial PhraseBank partitions after deduplication.}\label{tab:split}
+\begin{tabular*}{.95\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Partition & Negative & Neutral & Positive & Total\\\midrule
+Training pool & 255 & 1,136 & 468 & 1,859\\
+Screening & 23 & 124 & 53 & 200\\
+Confirmation & 25 & 126 & 49 & 200\\\bottomrule
+\end{tabular*}
+\end{panel}
+We used the screening set to select the task and reserved the confirmation set for the main comparison. We drew five stratified samples of 100 training sentences and also used the full pool. Three-fold cross-validation selected $C\in\{0.1,1,10,100\}$ and uniform or inverse-frequency weights by macro-F1. Each fold learned its own vocabulary.
+\newpage
+Always predicting neutral gets 63\% of the confirmation cases right and misses every negative story. We therefore use macro-F1, which gives each class equal weight. For class $k$, let $n_k$ count reference labels, $m_k$ predictions and $t_k$ correct predictions. We report Qwen3's lead over logistic regression (LR) trained on $b$ examples in macro-F1 points.
+\begin{equation}
+ F_{\mathrm{macro}}=\frac{1}{3}\sum_{k=1}^{3}\frac{2t_k}{n_k+m_k},
+ \qquad \Delta_b=100\left[F_{\mathrm{macro}}(\text{Qwen3})-F_{\mathrm{macro}}(\text{LR}_{b})\right].
+\end{equation}
+
+We resample the 198 sentence templates with replacement 2,000 times, using the same draws for both models. The middle 95\% of the resulting gaps form a paired bootstrap confidence interval (CI). It describes test-sample uncertainty for the fitted models and excludes variation from retraining.
+\section{Results and Analysis}
+Qwen3 reached 0.933 macro-F1 on the confirmation set without local fine-tuning. Logistic regression scored 0.582--0.692 across the five small training samples and 0.910 with the full training pool (Table~\ref{tab:main}). Figure~\ref{fig:ci} shows how the gap and the number of missed warnings changed together.
+
+\begin{panel}
+\tabtop{Sentiment classification on 200 sentences. The 100-label row shows the best of five draws by macro-F1. The three class columns report F1.}\label{tab:main}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+Method & Labels & Accuracy & Negative & Neutral & Positive & Macro-F1\\\midrule
+TF--IDF, seed 11 & 100 & 79.5\% & 0.579 & 0.878 & 0.619 & 0.692\\
+TF--IDF, full & 1,859 & 92.5\% & 0.902 & 0.945 & 0.882 & 0.910\\
+Qwen2.5-7B-Instruct & 0 & 91.5\% & 0.906 & 0.940 & 0.857 & 0.901\\
+Fin-R1-7B & 0 & 93.0\% & 0.923 & 0.957 & 0.863 & 0.914\\
+Qwen3-8B & 0 & \textbf{94.5\%} & \textbf{0.926} & \textbf{0.963} & \textbf{0.911} & \textbf{0.933}\\
+\bottomrule
+\end{tabular*}
+\end{panel}
+
+The best 100-label fit by macro-F1 missed 14 warnings. Another fit missed only eight but raised 16 false alarms. The choice of training sample mattered even when its size stayed fixed.
+
+\vspace{4pt}
+\begin{panel}
+\input{intervals}
+\captionof{figure}{Qwen3's lead over each logistic regression fit. Dots show macro-F1 gaps in points and bars show paired 95\% intervals. The last two columns count errors by logistic regression. Qwen3 missed none of the 25 negative sentences and raised four false alarms.}\label{fig:ci}
+\end{panel}
+
+\textbf{How much of the lead remains?} Every 100-label interval lies above zero. Even the strongest fit trails Qwen3 by 24.15 points. With all labels, the gap shrinks to 2.37 points and the interval crosses zero. This leaves the ordering uncertain. It does not establish that the models are equivalent.
+
+Tuning matters at this scale. With all labels, selecting $C=100$ and balanced class weights raised macro-F1 from 0.882 to 0.910 relative to $C=1$ and uniform weights. That improvement exceeds the remaining gap to Qwen3.
+\newpage
+\textbf{What would an analyst review?} The best 100-label classifier by macro-F1 flagged 13 sentences. Qwen3 flagged 29. The difference amounts to 14 more true warnings and two more false alarms. Across the five draws, logistic regression missed 8 to 18 warnings. With all labels it missed two.
+
+The best 100-label classifier called 30 of the 74 positive or negative sentences neutral. Qwen3 did so once. Yet it sometimes misread the direction of a change (Table~\ref{tab:cases}).
+
+\begin{panel}
+\tabtop{Selected disagreements, paraphrased from Financial PhraseBank. TF--IDF uses 1,859 labels.}\label{tab:cases}
+\begin{tabularx}{\linewidth}{@{}r>{\raggedright\arraybackslash}Xlll@{}}
+\toprule
+ID & Financial statement & Reference & TF--IDF & Qwen3\\\midrule
+327 & Collection errors fell and operations sped up. & Positive & Neutral & Positive\\[3pt]
+728 & The operating margin fell from 14.3\% to 13.6\%. & Negative & Positive & Negative\\[3pt]
+1703 & The firm earned EUR 12.1 million after tax. & Neutral & Neutral & Positive\\[3pt]
+1913 & Savings of about EUR 70 million reduced an airline's loss. & Positive & Positive & Negative\\
+\bottomrule
+\end{tabularx}
+\end{panel}
+
+In case 1913, the airline still lost money, but its loss fell. Qwen3 missed that improvement. In case 1703, the profit figure alone gives no basis for judging performance. We selected these examples after scoring to illustrate two ways a sentiment label can go wrong.
+
+\section{Further Exploration}
+We test how the comparison changes when the task requires an exact relation or the model has had additional financial training. We then ask whether matching news to reports helps rank stocks.
+
+\textbf{Directed relations.} REFinD~\cite{refind} asks who did what to whom in a filing. For example, BOC Aviation is a subsidiary of Bank of China. Swapping the companies changes the answer. Of 200 held-out cases, 121 have a relation. Let $P$ and $G$ contain predicted and reference triples of case, ordered entity pair and relation. We exclude the \emph{no relation} label and score exact matches by
+\begin{equation}
+ F_{1,+}^{\mathrm{micro}}=\frac{2|P\cap G|}{|P|+|G|}.
+\end{equation}
+
+We use 20,070 training examples to fit a TF--IDF classifier with marked entities and a simpler rule that predicts the most common relation for each pair of entity types. The LLMs receive rules and synthetic examples for three entity groups.
+
+\begin{panel}
+\tabtop{Directed relation extraction on REFinD. Correct counts require an exact positive match.}\label{tab:rel}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Method & Predicted $|P|$ & Correct $|P\cap G|$ & Accuracy & Micro-F1\\\midrule
+Entity-group majority & 118 & 91 & \textbf{75.0\%} & \textbf{0.762}\\
+TF--IDF & 119 & 91 & 74.0\% & 0.758\\
+Qwen3-8B & 128 & 91 & 71.5\% & 0.731\\
+Fin-R1-7B & 111 & 83 & 71.0\% & 0.716\\
+Qwen2.5-7B-Instruct & 110 & 78 & 68.5\% & 0.675\\\bottomrule
+\end{tabular*}
+\end{panel}
+Qwen3 and TF--IDF each found 91 correct relations. Qwen3 made nine more incorrect predictions of a relation. TF--IDF led by 2.74 points (95\% CI $[-3.78,9.20]$). We did not test scarce labels here, so we cannot attribute the difference to the task alone.
+
+\textbf{Financial specialization.} We compare Fin-R1 with its base model using identical prompts and output limits. We use macro-F1 for sentiment and positive micro-F1 for relations. The gain on task $t$ is
+\begin{equation}
+ D_t=100\left[F_t(\text{Fin-R1})-F_t(\text{Qwen2.5})\right].
+\end{equation}
+
+Fin-R1 gained 1.34 points on sentiment (95\% CI $[-2.27,4.72]$) and 4.02 points on relation extraction (95\% CI $[-1.51,10.12]$). Both intervals include zero. These short-answer tests leave the benefit of financial training uncertain.
+\newpage
+\textbf{Next-day stock rankings.} A news item can be relevant to a company without predicting its return. We hold the ranking rule fixed and change how we match news to passages in annual reports. We compare word overlap (TF--IDF) with semantic similarity (Socrates embeddings).
+
+We study 95 lithium-price news dates in 2022--2023 for three lithium producers and three battery makers. We match each item to the latest available annual report, using the filing link date as a proxy for publication. The 18 reports contain 1,762 passages from management discussions.
+
+For company $i$ on date $t$, let $c_{it}$ be the TF--IDF cosine similarity between the news and the entire chapter. Method $m$ represents text by a vector $v_m$ and selects the top 5\% of passages $A_{it}^m$ by similarity to news $x_t$, rounding up. We average their similarities and give the passage and chapter scores equal weight. The operator $Z_t$ standardizes scores within each three-firm sector.
+\begin{equation}
+ p_{it}^{m}=\frac{1}{|A_{it}^{m}|}\sum_{u\in A_{it}^{m}}
+  \cos\!\left(v_m(x_t),v_m(u)\right),\qquad
+ s_{it}^{m}=\tfrac12 Z_t(c_{it})+\tfrac12 Z_t(p_{it}^{m}).
+\end{equation}
+
+When lithium prices rise, producers rank above battery makers. A decline reverses the order. We rank the favored sector by decreasing $s_{it}^{m}$ and the other by increasing $s_{it}^{m}$. Thus the text score can change the order within each sector but cannot overturn the sector decision.
+
+Let $q_{it}^{m}$ be the resulting rank and $r_{i,t+1}$ the next trading day's open-to-close log return relative to the CSI 300. Rank 1 denotes the highest predicted or realized return. The mean rank information coefficient (IC) over dates $D$ is
+\begin{equation}
+ \overline{\mathrm{IC}}_m(D)=\frac{1}{|D|}\sum_{t\in D}
+ \operatorname{Corr}_{i=1,\ldots,6}\!\left(q_{it}^{m},\operatorname{rank}_{\downarrow}(r_{i,t+1})\right).
+\end{equation}
+
+This is the mean daily Spearman correlation. The first 21 dates guided method selection. The other 74 dates cover the same historical period.
+\begin{panel}
+\tabtop{Mean daily rank IC. Both methods retain the same whole-chapter TF--IDF component.}\label{tab:stock}
+\begin{tabular*}{.91\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+News dates & Count & TF--IDF passages & Socrates passages\\\midrule
+Initial & 21 & $0.2381$ & $0.2408$\\
+Additional & 74 & $-0.1282$ & $-0.1212$\\
+Combined & 95 & $-0.0472$ & $-0.0412$\\\bottomrule
+\end{tabular*}
+\end{panel}
+
+On the 74 additional dates, changing the passage representation raised the mean correlation by 0.0069 before rounding (95\% CI $[-0.0147,0.0278]$). Both methods had negative mean correlations. Even perfect ordering within a sector cannot fix a mistaken choice of which sector ranks first.
+
+\begin{panel}
+\tabtop{What changes the choice of method? Evidence from the tested settings.}\label{tab:map}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+Setting & What the comparison shows\\\midrule
+Sentiment, 100 labels & Qwen3 missed fewer warnings in all five comparisons.\\
+Sentiment, 1,859 labels & Logistic regression closed most of the score gap.\\
+Directed relations & Supervised methods scored higher, with uncertain margins.\\
+Financial training & Fin-R1's gains over Qwen2.5 were inconclusive.\\
+Next-day returns & Semantic matching gave no reliable gain under the fixed rule.\\
+\bottomrule
+\end{tabularx}
+\end{panel}
+
+\section{Conclusion}
+For a team starting a financial news monitor with few labels, our results support testing a prompted LLM first. As labels accumulate, a tuned classifier deserves another comparison. Teams should track both missed warnings and time spent checking false alarms.
+
+Our sentiment test covered two training sizes and just 25 negative cases. We cannot identify a label count at which to switch. A useful next test would include ambiguous news, intermediate training sizes and a fine-tuned encoder such as FinBERT.
+\newpage
+\pdfdest name {materials} xyz
+\section*{GitHub and Hugging Face}
+\textbf{\GitLabel{GitHub code.}} Run \texttt{python audit/check.py} with NumPy to reproduce Tables~\ref{tab:main} and~\ref{tab:rel} and Figure~\ref{fig:ci} from saved predictions. The optional \texttt{refit.py} script retrains the sentiment baselines from the original archive.
+
+\textbf{\HubLabel{Hugging Face dataset.}} The dataset card documents 200 screening cases, 200 confirmation cases and the split manifest. We include labels and predictions without the news text. The companion files are distributed with this report.
+
+\section*{Reproducibility Checklist}
+\begin{panel}
+\renewcommand{\arraystretch}{1.10}
+\begin{tabularx}{\linewidth}{@{}>{\bfseries}p{.21\linewidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Stage & \textbf{Work completed and verification records}\\\midrule
+Data preparation & We split 2,259 sentences by template. For REFinD, we removed development overlap and training pairs, then sampled 200 of 3,999 eligible cases.\\[2pt]
+Baseline training & Five draws (seeds 11, 23, 37, 53, 71) and the full set gave $6\times8\times3=144$ fits across eight settings and three folds. We tested four REFinD settings on 4,306 cases and chose $C=10$ with uniform weights.\\[2pt]
+Model comparison & We used identical prompts for 400 cases across two tasks. All 800 responses from Fin-R1 and Qwen2.5 were valid.\\[2pt]
+Inference settings & One RTX 5060 Ti (8 GB), \texttt{llama.cpp} with Vulkan, \texttt{Q4\_K\_M} weights and 4,096 tokens of context. Sentiment used temperature 0 and 32 output tokens at most. Relations used 0.2 and 64 tokens.\\[2pt]
+Uncertainty & We drew 2,000 paired samples over 198 templates or document groups and resampled months 20,000 times for the 74 additional stock dates.\\[2pt]
+Run records & Seed 20261216 for splits and bootstraps, 42 for folds and inference. Original runs used Python 3.13.16, NumPy 2.5.5 and scikit-learn 1.10.0.\\\bottomrule
+\end{tabularx}
+\end{panel}
+
+\textbf{Sources.} \href{https://huggingface.co/datasets/takala/financial_phrasebank}{\textcolor{green}{Financial PhraseBank v1.0}} (CC BY-NC-SA 3.0) and \href{https://github.com/gtfintechlab/FLaME/tree/39126aa7c60f6dd4ca04b43651f5a5955f0d0e1d/data/REFinD}{\textcolor{green}{REFinD via FLaME}}. Pretraining overlap is unknown. The stock study used price reports, CNINFO filings and licensed CSMAR returns. The scripts do not rerun LLMs or the stock study.
+\section*{Acknowledgment and Contributions}
+We thank the course team and dataset and model maintainers. ChatGPT helped with writing, code, score checks, figures and layout.
+
+\begin{panel}
+\begin{tabular*}{.94\linewidth}{@{\extracolsep{\fill}}llr@{}}
+\toprule
+Member & Details & Share\\\midrule
+Jinfu Su & Equal contribution to the joint study & 50\%\\
+Zhengwei Chen & Equal contribution to the joint study & 50\%\\\bottomrule
+\end{tabular*}
+\end{panel}
+\begingroup
+\small
+\begin{thebibliography}{9}
+\setlength\itemsep{2pt}\setlength\parskip{0pt}
+\bibitem{fed} Board of Governors of the Federal Reserve System. \href{https://www.federalreserve.gov/AI-use-case-inventory-2025.htm}{\emph{AI Use Case Inventory 2025}}. FRB-0024, Sentiment Analysis of Earnings Transcripts, 2025.
+\bibitem{malo} P. Malo, A. Sinha, P. Korhonen, J. Wallenius and P. Takala. \href{https://doi.org/10.1002/asi.23062}{Good debt or bad debt: Detecting semantic orientations in economic texts}. \emph{JASIST}, 65(4), 782--796, 2014.
+\bibitem{huang} A. H. Huang, H. Wang and Y. Yang. \href{https://doi.org/10.1111/1911-3846.12832}{FinBERT: A large language model for extracting information from financial text}. \emph{Contemporary Accounting Research}, 40(2), 806--841, 2023.
+\bibitem{q3} A. Yang et al. \href{https://arxiv.org/abs/2505.09388}{Qwen3 Technical Report}. arXiv:2505.09388, 2025.
+\bibitem{q25} Qwen Team. \href{https://arxiv.org/abs/2412.15115}{Qwen2.5 Technical Report}. arXiv:2412.15115, 2024.
+\bibitem{fin} Z. Liu et al. \href{https://arxiv.org/abs/2503.16252}{Fin-R1: A large language model for financial reasoning through reinforcement learning}. arXiv:2503.16252, 2025.
+\bibitem{refind} S. Kaur et al. \href{https://doi.org/10.1145/3539618.3591911}{REFinD: Relation extraction financial dataset}. \emph{Proceedings of SIGIR}, 3054--3063, 2023.
+\end{thebibliography}
+\endgroup
+\end{document}

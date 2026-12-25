@@ -1,0 +1,8 @@
+{
+  "url": "https://huggingface.co/datasets/takala/financial_phrasebank/resolve/8d3fe0c36d5feec6b3cc5e455b0fcb4820fb9964/data/FinancialPhraseBank-v1.0.zip",
+  "revision": "8d3fe0c36d5feec6b3cc5e455b0fcb4820fb9964",
+  "sha256": "0e1a06c4900fdae46091d031068601e3773ba067c7cecb5b0da1dcba5ce989a6",
+  "member": "FinancialPhraseBank-v1.0/Sentences_AllAgree.txt",
+  "encoding": "latin-1",
+  "rows": 2264
+}

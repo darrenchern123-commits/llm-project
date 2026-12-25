@@ -1,0 +1,214 @@
+{
+  "sentiment_protocol": "Classify the sentiment expressed by this financial news sentence from the perspective of the company or investment discussed. Positive means explicitly favorable financial performance, prospects or business developments; negative means unfavorable performance, prospects or developments; neutral means factual information without a clearly favorable or unfavorable implication. Judge the sentence itself, not a future stock-price forecast. Use only the sentence. Select exactly one option and return only JSON with the option number as choice.",
+  "sentiment_grid": {
+    "logisticregression__C": [
+      0.1,
+      1,
+      10,
+      100
+    ],
+    "logisticregression__class_weight": [
+      null,
+      "balanced"
+    ]
+  },
+  "sentiment_results": {
+    "tfidf100_seed11": {
+      "n_train": 100,
+      "best_params": {
+        "logisticregression__C": 10,
+        "logisticregression__class_weight": "balanced"
+      },
+      "best_train_cv_macro_f1": 0.572590517688557,
+      "screening": {
+        "accuracy": 0.765,
+        "macro_f1": 0.6371956543033214
+      },
+      "confirmation": {
+        "accuracy": 0.795,
+        "macro_f1": 0.6918976097317634
+      }
+    },
+    "tfidf100_seed23": {
+      "n_train": 100,
+      "best_params": {
+        "logisticregression__C": 100,
+        "logisticregression__class_weight": null
+      },
+      "best_train_cv_macro_f1": 0.6373342840734145,
+      "screening": {
+        "accuracy": 0.735,
+        "macro_f1": 0.5370321249631594
+      },
+      "confirmation": {
+        "accuracy": 0.76,
+        "macro_f1": 0.6325073834261258
+      }
+    },
+    "tfidf100_seed37": {
+      "n_train": 100,
+      "best_params": {
+        "logisticregression__C": 0.1,
+        "logisticregression__class_weight": "balanced"
+      },
+      "best_train_cv_macro_f1": 0.6682514952578792,
+      "screening": {
+        "accuracy": 0.77,
+        "macro_f1": 0.6066916354556805
+      },
+      "confirmation": {
+        "accuracy": 0.745,
+        "macro_f1": 0.5816942382906976
+      }
+    },
+    "tfidf100_seed53": {
+      "n_train": 100,
+      "best_params": {
+        "logisticregression__C": 0.1,
+        "logisticregression__class_weight": "balanced"
+      },
+      "best_train_cv_macro_f1": 0.5945567584018087,
+      "screening": {
+        "accuracy": 0.76,
+        "macro_f1": 0.6208202359801375
+      },
+      "confirmation": {
+        "accuracy": 0.775,
+        "macro_f1": 0.6468028590746643
+      }
+    },
+    "tfidf100_seed71": {
+      "n_train": 100,
+      "best_params": {
+        "logisticregression__C": 10,
+        "logisticregression__class_weight": "balanced"
+      },
+      "best_train_cv_macro_f1": 0.49447658242687886,
+      "screening": {
+        "accuracy": 0.79,
+        "macro_f1": 0.6481444639417614
+      },
+      "confirmation": {
+        "accuracy": 0.775,
+        "macro_f1": 0.6508182890096162
+      }
+    },
+    "tfidf_full_train": {
+      "n_train": 1859,
+      "best_params": {
+        "logisticregression__C": 100,
+        "logisticregression__class_weight": "balanced"
+      },
+      "best_train_cv_macro_f1": 0.8460906596952359,
+      "screening": {
+        "accuracy": 0.89,
+        "macro_f1": 0.8518939393939394
+      },
+      "confirmation": {
+        "accuracy": 0.925,
+        "macro_f1": 0.9096645714737508
+      }
+    }
+  },
+  "relation_validation": [
+    {
+      "params": {
+        "C": 1,
+        "class_weight": null
+      },
+      "validation": {
+        "n": 4306,
+        "correct": 3518,
+        "accuracy": 0.816999535531816,
+        "positive_tp": 1861,
+        "predicted_positive": 2272,
+        "gold_positive": 2341,
+        "precision": 0.8191021126760564,
+        "recall": 0.7949594190516873,
+        "positive_micro_f1": 0.8068502059397357
+      }
+    },
+    {
+      "params": {
+        "C": 1,
+        "class_weight": "balanced"
+      },
+      "validation": {
+        "n": 4306,
+        "correct": 3170,
+        "accuracy": 0.7361820715281003,
+        "positive_tp": 2135,
+        "predicted_positive": 3201,
+        "gold_positive": 2341,
+        "precision": 0.6669790690409247,
+        "recall": 0.9120034173430158,
+        "positive_micro_f1": 0.7704799711295561
+      }
+    },
+    {
+      "params": {
+        "C": 10,
+        "class_weight": null
+      },
+      "validation": {
+        "n": 4306,
+        "correct": 3536,
+        "accuracy": 0.8211797491871807,
+        "positive_tp": 1929,
+        "predicted_positive": 2398,
+        "gold_positive": 2341,
+        "precision": 0.80442035029191,
+        "recall": 0.8240068346860316,
+        "positive_micro_f1": 0.814095800801857
+      }
+    },
+    {
+      "params": {
+        "C": 10,
+        "class_weight": "balanced"
+      },
+      "validation": {
+        "n": 4306,
+        "correct": 3387,
+        "accuracy": 0.7865768694844403,
+        "positive_tp": 2100,
+        "predicted_positive": 2911,
+        "gold_positive": 2341,
+        "precision": 0.7214015802129853,
+        "recall": 0.897052541648868,
+        "positive_micro_f1": 0.7996953541507997
+      }
+    }
+  ],
+  "prompt_check": {
+    "sentiment_equal": 200,
+    "relation_equal": 200,
+    "model_is_only_request_condition_changed": true
+  },
+  "completions": {
+    "finr1": {
+      "sentiment": {
+        "n": 200,
+        "invalid": 0,
+        "non_stop": 0
+      },
+      "relation": {
+        "n": 200,
+        "invalid": 0,
+        "non_stop": 0
+      }
+    },
+    "qwen25": {
+      "sentiment": {
+        "n": 200,
+        "invalid": 0,
+        "non_stop": 0
+      },
+      "relation": {
+        "n": 200,
+        "invalid": 0,
+        "non_stop": 0
+      }
+    }
+  }
+}

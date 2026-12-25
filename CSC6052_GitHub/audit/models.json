@@ -1,0 +1,25 @@
+[
+  {
+    "repo": "mradermacher/Fin-R1-GGUF",
+    "revision": "1daf04baeda30b120b2e5c586b296e453f9f439c",
+    "name": "Fin-R1.Q4_K_M.gguf",
+    "sha256": "d5b2c6cbe57f72b78e2645c4cbe713920c122ace8e28b21a8a843ffa9eda3f66"
+  },
+  {
+    "repo": "Qwen/Qwen2.5-7B-Instruct-GGUF",
+    "revision": "bb5d59e06d9551d752d08b292a50eb208b07ab1f",
+    "name": "qwen2.5-7b-instruct-q4_k_m-00001-of-00002.gguf",
+    "sha256": "dfce12e3862a5283ccfb88221b48480e58745165de856439950d0f22590580db"
+  },
+  {
+    "repo": "Qwen/Qwen2.5-7B-Instruct-GGUF",
+    "revision": "bb5d59e06d9551d752d08b292a50eb208b07ab1f",
+    "name": "qwen2.5-7b-instruct-q4_k_m-00002-of-00002.gguf",
+    "sha256": "539cf93f78e887edea1c04e2d7d8cdaca9d01dae9c9025bcb8accbe29df3d72a"
+  },
+  {
+    "name": "Qwen3-8B-Q4_K_M.gguf",
+    "sha256": "d98cdcbd03e17ce47681435b5150e34c1417f50b5c0019dd560e4882c5745785",
+    "note": "Base model Qwen/Qwen3-8B. No download revision recorded for this quantized file."
+  }
+]

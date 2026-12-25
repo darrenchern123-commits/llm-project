@@ -1,0 +1,29 @@
+\begin{tikzpicture}[x=1pt,y=17pt,font=\sffamily\footnotesize,inner sep=0pt]
+\fill[wash] (0,-.48) rectangle (392,.48);
+\foreach \v in {0,10,20,30,40}{
+ \draw[black!14] ({112+2.28*\v},-.55)--({112+2.28*\v},5.55);
+ \node[text=slate] at ({112+2.28*\v},-1.02){\v};
+}
+\draw[slate,thin,dashed] (112,-.54)--(112,5.48);
+\begin{scope}[font=\sffamily\bfseries\footnotesize,text=ink]
+\node[anchor=west] at (2,6.2){Labels, seed};
+\node at (78,6.2){Macro-F1};
+\node at (160,6.2){Qwen3 lead (points)};
+\node at (268,6.2){Gap \quad [95\% CI]};
+\node at (331,6.2){Missed};
+\node[align=center] at (374,6.2){False\\alarms};
+\end{scope}
+\foreach \i/\seed/\score/\m/\lo/\hi/\miss/\fa/\col in
+{5/11/0.692/24.15/15.76/33.47/14/2/green,4/23/0.633/30.09/21.23/39.57/14/6/green,3/37/0.582/35.17/25.84/44.51/18/8/green,2/53/0.647/28.66/20.22/37.86/8/16/green,1/71/0.651/28.25/19.32/37.98/15/8/green,0/0/0.910/2.37/-3.47/8.79/2/3/ink}{
+\node[anchor=west,text=ink] at (2,\i){\ifnum\i=0 Full (1,859)\else 100, \seed\fi};
+\node at (78,\i){\score};
+\draw[\col,line width=1.2pt] ({112+2.28*\lo},\i)--({112+2.28*\hi},\i);
+\foreach \v in {\lo,\hi}{\draw[\col,line width=.8pt] ({112+2.28*\v},\i)++(0,-.16)--++(0,.32);}
+\fill[\col] ({112+2.28*\m},\i) circle[radius=2.6pt];
+\node[text=ink,anchor=east] at (250,\i){+\m};
+\node[text=ink,anchor=east] at (307,\i){$[\lo,\ \hi]$};
+\node at (331,\i){\miss};
+\node at (374,\i){\fa};
+}
+\end{tikzpicture}
+
